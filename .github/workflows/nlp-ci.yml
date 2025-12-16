@@ -1,0 +1,34 @@
+name: NLP CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+
+  schedule:
+    - cron: "*/15 * * * *"
+
+  workflow_dispatch:
+
+jobs:
+  ml:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      run: pip install -r requirements.txt
+
+    - name: Setup Firebase credentials
+      run: echo "${{ secrets.FIREBASE_CREDENTIALS }}" > ServiceAccount.json
+
+    - name: Fetch journal data
+      run: python data/fetch_and_validate_data.py
+
+    - name: Run pretrained NLP
+      run: python training/pretrained_predict.py
